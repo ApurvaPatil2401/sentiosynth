@@ -78,16 +78,25 @@ export async function analyzeEmotion(
   };
 }
 
-export async function generateMusic(emotion: string) {
-  const client = await getClient();
 
-  const result = await client.predict("/generate_emotion_music", {
-    emotion,
+export async function generateMusic(emotion: string) {
+  const response = await fetch("/api/generate-music", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ emotion }),
   });
 
-  console.log("Full Gradio response:", result.data);
+  const payload = await response.json();
 
-  const [audioResult, status] = result.data as [
+  if (!response.ok) {
+    throw new Error(
+      payload.error || "Music generation failed."
+    );
+  }
+
+  const [audioResult, status] = payload.data as [
     { url?: string; path?: string },
     string
   ];
@@ -95,7 +104,9 @@ export async function generateMusic(emotion: string) {
   const audioUrl = audioResult?.url;
 
   if (!audioUrl) {
-    throw new Error("Music was generated, but its audio URL was not returned.");
+    throw new Error(
+      "Music was generated, but its audio URL was not returned."
+    );
   }
 
   return {
