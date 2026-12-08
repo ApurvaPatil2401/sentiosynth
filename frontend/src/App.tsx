@@ -1,4 +1,4 @@
-
+import { analyzeEmotion, generateMusic } from "./api";
 import { useState } from "react";
 import {
   AudioLines,
@@ -26,48 +26,24 @@ function App() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   
 const handleAnalyze = async () => {
-  if (!text.trim() && !voiceFile && !faceFile) {
-    setMessage("Please provide at least one input.");
-    return;
-  }
-
-  setIsAnalyzing(true);
-  setMessage("");
-  setAnalysisResult(null);
-
   try {
-    const formData = new FormData();
+    setIsAnalyzing(true);
+    setMessage("");
+    setAnalysisResult(null);
+    setGeneratedAudio(null);
 
-    if (text.trim()) {
-      formData.append("text", text.trim());
-    }
+    const data = await analyzeEmotion(text, voiceFile, faceFile);
 
-    if (voiceFile) {
-      formData.append("voice", voiceFile);
-    }
-
-    if (faceFile) {
-      formData.append("face", faceFile);
-    }
-
-    const response = await fetch("http://127.0.0.1:8000/api/analyze", {
-      method: "POST",
-      body: formData,
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.detail || "Emotion analysis failed.");
-    }
+    console.log("ANALYSIS DATA:", data);
+    console.log("SELECTED EMOTION:", data.selected_emotion);
+    console.log("SELECTED EMOTION TYPE:", typeof data.selected_emotion);
 
     setAnalysisResult(data);
     setMessage("Emotion analysis completed successfully!");
   } catch (error) {
+    console.error("Analysis error:", error);
     setMessage(
-      error instanceof Error
-        ? error.message
-        : "Could not connect to the backend."
+      error instanceof Error ? error.message : "Emotion analysis failed."
     );
   } finally {
     setIsAnalyzing(false);
@@ -85,38 +61,25 @@ const handleGenerateMusic = async () => {
   setGeneratedAudio(null);
 
   try {
-    const response = await fetch("http://127.0.0.1:8000/api/music/generate", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        emotion: analysisResult.selected_emotion,
-        max_new_tokens: 256,
-      }),
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.detail || "Music generation failed.");
-    }
-
-    const audioBlob = await response.blob();
-    const audioUrl = URL.createObjectURL(audioBlob);
-
-    setGeneratedAudio(audioUrl);
-    setMessage(
-      `Your ${analysisResult.selected_emotion} instrumental music is ready!`
+    const response = await generateMusic(
+      analysisResult.selected_emotion
     );
+
+    setGeneratedAudio(response.audioUrl);
+    setMessage(response.status);
   } catch (error) {
+    console.error("Music generation error:", error);
     setMessage(
-      error instanceof Error ? error.message : "Could not generate music."
+      error instanceof Error
+        ? error.message
+        : "Could not generate music."
     );
   } finally {
     setIsGenerating(false);
   }
 };
-  return (
+
+return (
     <main className="app">
       <nav className="navbar">
         <a className="brand" href="/">
