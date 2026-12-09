@@ -26,33 +26,31 @@ It integrates pretrained emotion recognition models, multimodal fusion, and Meta
 
 ## Architecture
 
-```mermaid
 flowchart TD
-    A[User Input] --> B[React + Vite Frontend]
+    A["User Input"] --> B["React + Vite<br/>Frontend"]
 
-    B --> C[Text]
-    B --> D[Voice]
-    B --> E[Face / Webcam]
+    B --> C["Text"]
+    B --> D["Voice"]
+    B --> E["Face / Webcam"]
 
-    C --> F[DistilBERT]
-    D --> G[Wav2Vec2]
-    E --> H[Vision Transformer]
+    C --> F["DistilBERT"]
+    D --> G["Wav2Vec2"]
+    E --> H["Vision<br/>Transformer"]
 
-    F --> I[Emotion Normalization]
+    F --> I["Emotion<br/>Normalization"]
     G --> I
     H --> I
 
-    I --> J[Weighted Score Fusion]
-    J --> K[Emotion Assessment]
-    K --> L[User Review / Override]
+    I --> J["Weighted Score<br/>Fusion"]
+    J --> K["Emotion<br/>Assessment"]
+    K --> L["User Review /<br/>Manual Override"]
 
-    L --> M[Vercel API]
-    M --> N[Hugging Face Space]
-    N --> O[MusicGen Small]
-    O --> P[Generated Instrumental Audio]
+    L --> M["Vercel API"]
+    M --> N["Hugging Face<br/>Space"]
+    N --> O["MusicGen Small"]
+    O --> P["Generated<br/>Instrumental Audio"]
     P --> B
-```
-
+    
 ## Technology Stack
 
 | Component | Technology |
