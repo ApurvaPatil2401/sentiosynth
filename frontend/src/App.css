@@ -894,3 +894,358 @@ label {
     padding: 18px;
   }
 }
+
+
+/* =====================================
+   SENTIOSYNTH — ONE SCREEN DESKTOP UI
+===================================== */
+
+@media (min-width: 1100px) and (min-height: 650px) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  body {
+    min-height: 100vh;
+  }
+
+  .navbar {
+    height: 52px;
+    padding: 0 24px;
+  }
+
+  .brand {
+    font-size: 18px;
+  }
+
+  .brand-icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  /* Compact hero */
+  .hero {
+    padding: 13px 20px 12px;
+  }
+
+  .hero-badge {
+    padding: 5px 10px;
+    font-size: 8px;
+  }
+
+  .hero h1 {
+    margin: 8px 0 5px;
+    font-size: 38px;
+    letter-spacing: -1.8px;
+  }
+
+  .hero-description {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .hero-features {
+    margin-top: 8px;
+    gap: 15px;
+  }
+
+  .hero-features span {
+    font-size: 9px;
+  }
+
+  /* Two-column workspace */
+  .workspace {
+    max-width: 1320px;
+    padding: 0 24px 12px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+    grid-template-rows: auto auto auto auto;
+    column-gap: 18px;
+    row-gap: 9px;
+    align-items: start;
+  }
+
+  .section-heading {
+    grid-column: 1 / -1;
+    margin-bottom: 2px;
+  }
+
+  .section-heading h2 {
+    margin: 3px 0;
+    font-size: 20px;
+  }
+
+  .section-heading p {
+    font-size: 10px;
+  }
+
+  .input-count {
+    padding: 6px 9px;
+  }
+
+  /* Stack compact input cards on left */
+  .input-grid {
+    grid-column: 1;
+    grid-row: 2;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .input-card {
+    padding: 10px 13px;
+    border-radius: 11px;
+  }
+
+  .card-top {
+    float: left;
+    gap: 9px;
+    margin-right: 12px;
+  }
+
+  .card-icon {
+    width: 29px;
+    height: 29px;
+  }
+
+  .input-title-row {
+    margin-top: 0;
+    min-height: 29px;
+  }
+
+  .input-card h3 {
+    font-size: 13px;
+  }
+
+  .input-card > p {
+    min-height: 0;
+    margin: 3px 0 7px;
+    font-size: 9px;
+  }
+
+  .input-card textarea {
+    min-height: 55px;
+    height: 55px;
+    padding: 7px 9px;
+    font-size: 10px;
+  }
+
+  .upload-area {
+    min-height: 55px;
+    padding: 5px;
+    flex-direction: row;
+    gap: 9px;
+  }
+
+  .upload-area strong {
+    font-size: 10px;
+  }
+
+  .upload-area > span {
+    font-size: 8px;
+  }
+
+  .upload-icon {
+    width: 17px;
+    height: 17px;
+  }
+
+  .card-footer {
+    min-height: 15px;
+    margin-top: 4px;
+  }
+
+  .text-card {
+    grid-column: auto;
+  }
+
+  /* Analyze action */
+  .analyze-section {
+    grid-column: 1;
+    grid-row: 3;
+    margin-top: 0;
+    padding: 9px 12px;
+  }
+
+  .analyze-icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .analyze-info strong {
+    font-size: 10px;
+  }
+
+  .analyze-info span {
+    font-size: 8px;
+  }
+
+  .analyze-button {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 10px;
+  }
+
+  .feedback-message {
+    grid-column: 1;
+    grid-row: 4;
+    margin-top: 0;
+    font-size: 9px;
+  }
+
+  /* Results on right */
+  .result-panel {
+    grid-column: 2;
+    grid-row: 2 / span 3;
+    width: 100%;
+    margin-top: 0;
+    padding: 13px;
+    border-radius: 12px;
+  }
+
+  .dashboard-header {
+    margin-bottom: 9px;
+  }
+
+  .dashboard-header h2 {
+    font-size: 18px;
+  }
+
+  .emotion-summary {
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+
+  .emotion-summary h2 {
+    margin: 4px 0;
+    font-size: 23px;
+  }
+
+  .emotion-summary p,
+  .fusion-panel p {
+    font-size: 9px;
+  }
+
+  .result-subheading {
+    margin: 10px 0 7px;
+  }
+
+  .result-subheading h3 {
+    font-size: 12px;
+  }
+
+  .modality-grid {
+    gap: 7px;
+  }
+
+  .modality-card {
+    padding: 9px;
+  }
+
+  .modality-card h3 {
+    margin: 5px 0 3px;
+    font-size: 12px;
+  }
+
+  .modality-card p {
+    font-size: 9px;
+  }
+
+  .fusion-panel {
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+
+  .fusion-score strong {
+    font-size: 21px;
+  }
+
+  .generate-button {
+    min-height: 37px;
+    font-size: 10px;
+  }
+
+  .audio-player {
+    margin-top: 9px;
+    padding: 10px;
+  }
+
+  .audio-heading {
+    margin-bottom: 6px;
+  }
+
+  .audio-player audio {
+    height: 34px;
+  }
+
+  .download-button {
+    margin-top: 6px;
+    padding: 7px 10px;
+  }
+
+  /* Keep desktop footer minimal */
+  .footer {
+    padding: 8px 24px;
+  }
+
+  .footer p,
+  .footer > span {
+    font-size: 8px;
+  }
+}
+
+
+.recording-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.record-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 15px;
+  border: 1px solid rgba(99, 102, 241, 0.35);
+  border-radius: 10px;
+  background: rgba(99, 102, 241, 0.10);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.record-button:hover {
+  background: rgba(99, 102, 241, 0.18);
+}
+
+.record-button.recording-active {
+  border-color: rgba(239, 68, 68, 0.4);
+  background: rgba(239, 68, 68, 0.10);
+}
+
+.recording-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: #ef4444;
+}
+
+.recording-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ef4444;
+  animation: recordingPulse 1s infinite;
+}
+
+@keyframes recordingPulse {
+  50% {
+    opacity: 0.3;
+  }
+}

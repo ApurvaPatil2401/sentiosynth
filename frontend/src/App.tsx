@@ -1,6 +1,6 @@
 
 import { analyzeEmotion, generateMusic } from "./api";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import {
   AudioLines,
   Camera,
@@ -14,6 +14,8 @@ import {
   CheckCircle2,
   Activity,
   MessageSquare,
+  Mic,
+  Square,
 } from "lucide-react";
 import "./App.css";
 
@@ -26,6 +28,118 @@ function App() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedAudio, setGeneratedAudio] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+
+  // Voice recording state
+  const [isRecording, setIsRecording] = useState(false);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const streamRef = useRef<MediaStream | null>(null);
+
+  // Stop microphone when the component is removed.
+  useEffect(() => {
+    return () => {
+      if (mediaRecorderRef.current?.state === "recording") {
+        mediaRecorderRef.current.stop();
+      }
+
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+    };
+  }, []);
+
+  const startRecording = async () => {
+    try {
+      if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+        setMessage("Voice recording is not supported by this browser.");
+        return;
+      }
+
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: true,
+      });
+
+      streamRef.current = stream;
+      audioChunksRef.current = [];
+
+      // Select a supported audio format.
+      const mimeTypes = [
+        "audio/webm;codecs=opus",
+        "audio/webm",
+        "audio/mp4",
+      ];
+
+      const supportedMimeType = mimeTypes.find((type) =>
+        MediaRecorder.isTypeSupported(type)
+      );
+
+      const recorder = supportedMimeType
+        ? new MediaRecorder(stream, { mimeType: supportedMimeType })
+        : new MediaRecorder(stream);
+
+      mediaRecorderRef.current = recorder;
+
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          audioChunksRef.current.push(event.data);
+        }
+      };
+
+      recorder.onstop = () => {
+        const mimeType = recorder.mimeType || "audio/webm";
+
+        const audioBlob = new Blob(audioChunksRef.current, {
+          type: mimeType,
+        });
+
+        const extension = mimeType.includes("mp4")
+          ? "m4a"
+          : mimeType.includes("ogg")
+            ? "ogg"
+            : "webm";
+
+        const recordedFile = new File(
+          [audioBlob],
+          `sentiosynth-recording.${extension}`,
+          { type: mimeType }
+        );
+
+        setVoiceFile(recordedFile);
+        setMessage("Voice recording captured successfully!");
+
+        stream.getTracks().forEach((track) => track.stop());
+        streamRef.current = null;
+        setIsRecording(false);
+      };
+
+      recorder.onerror = () => {
+        setMessage("An error occurred during voice recording.");
+        stream.getTracks().forEach((track) => track.stop());
+        streamRef.current = null;
+        setIsRecording(false);
+      };
+
+      recorder.start();
+      setIsRecording(true);
+      setMessage("Recording started...");
+    } catch (error) {
+      console.error("Microphone error:", error);
+
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Could not access microphone. Please allow microphone permission."
+      );
+
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+      setIsRecording(false);
+    }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorderRef.current?.state === "recording") {
+      mediaRecorderRef.current.stop();
+    }
+  };
 
   const handleAnalyze = async () => {
     try {
@@ -137,6 +251,7 @@ function App() {
         </div>
 
         <div className="input-grid">
+          {/* TEXT INPUT */}
           <article className="input-card text-card">
             <div className="card-top">
               <div className="card-icon purple">
@@ -170,6 +285,7 @@ function App() {
             </div>
           </article>
 
+          {/* VOICE INPUT */}
           <article className="input-card">
             <div className="card-top">
               <div className="card-icon blue">
@@ -191,7 +307,7 @@ function App() {
                 {voiceFile ? voiceFile.name : "Upload audio"}
               </strong>
               <span>
-                {voiceFile ? "Audio selected" : "WAV, MP3, M4A"}
+                {voiceFile ? "Audio selected" : "WAV, MP3, M4A, WEBM"}
               </span>
               <span className="browse-link">
                 {voiceFile ? "Change file" : "Browse files"}
@@ -209,6 +325,24 @@ function App() {
               }}
             />
 
+            <div className="recording-controls">
+              <button
+                type="button"
+                className={`record-button ${isRecording ? "recording-active" : ""}`}
+                onClick={isRecording ? stopRecording : startRecording}
+              >
+                {isRecording ? <Square size={15} /> : <Mic size={16} />}
+                {isRecording ? "Stop Recording" : "Record Voice"}
+              </button>
+
+              {isRecording && (
+                <span className="recording-indicator">
+                  <span className="recording-dot" />
+                  Recording...
+                </span>
+              )}
+            </div>
+
             <div className="card-footer">
               <span>Voice analysis</span>
               <span className="input-indicator">
@@ -217,6 +351,7 @@ function App() {
             </div>
           </article>
 
+          {/* FACE INPUT */}
           <article className="input-card">
             <div className="card-top">
               <div className="card-icon pink">
@@ -279,7 +414,7 @@ function App() {
           <button
             className="analyze-button"
             onClick={handleAnalyze}
-            disabled={isAnalyzing}
+            disabled={isAnalyzing || isRecording}
           >
             {isAnalyzing ? "Analyzing..." : "Analyze Emotion"}
             <ArrowRight size={17} />
@@ -293,6 +428,7 @@ function App() {
           </div>
         )}
 
+        {/* EMOTION RESULTS */}
         {analysisResult && (
           <section className="result-panel">
             <div className="dashboard-header">
