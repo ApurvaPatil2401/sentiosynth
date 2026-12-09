@@ -1,0 +1,37 @@
+{
+    "project": "SentioSynth",
+    "version": "0.1.0",
+    "models": {
+        "text": "bhadresh-savani/distilbert-base-uncased-emotion",
+        "voice": "superb/wav2vec2-base-superb-er",
+        "face": "trpakov/vit-face-expression",
+        "music": "facebook/musicgen-small"
+    },
+    "emotion_labels": [
+        "happy",
+        "sad",
+        "angry",
+        "fear",
+        "surprise",
+        "disgust",
+        "neutral"
+    ],
+    "music_generation": {
+        "sample_rate": 32000,
+        "max_new_tokens": 1024,
+        "instrumental_only": true
+    },
+    "fusion": {
+        "method": "weighted_voting",
+        "weights": {
+            "text": 1.0,
+            "voice": 1.0,
+            "face": 1.0
+        },
+        "decisions": {
+            "full_agreement": "generate",
+            "majority_agreement": "generate_with_caution",
+            "high_disagreement": "confirmation_required"
+        }
+    }
+}
