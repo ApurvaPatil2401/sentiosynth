@@ -14,33 +14,30 @@ const ALLOWED_EMOTIONS = [
   "calm",
 ];
 
-export default {
-  async fetch(request: Request) {
-  if (request.method !== "POST") {
-    return Response.json(
-      { error: "Method not allowed" },
-      { status: 405 }
-    );
+export default async function handler(req: any, res: any) {
+  if (req.method !== "POST") {
+    return res.status(405).json({
+      error: "Method not allowed",
+    });
   }
 
   try {
     const token = process.env.HF_TOKEN;
 
     if (!token) {
-      return Response.json(
-        { error: "Hugging Face authentication is not configured." },
-        { status: 500 }
-      );
+      return res.status(500).json({
+        error: "Hugging Face authentication is not configured.",
+      });
     }
 
-    const body = await request.json();
-    const emotion = String(body.emotion || "").toLowerCase().trim();
+    const emotion = String(req.body?.emotion || "")
+      .toLowerCase()
+      .trim();
 
     if (!ALLOWED_EMOTIONS.includes(emotion)) {
-      return Response.json(
-        { error: "Invalid emotion selected." },
-        { status: 400 }
-      );
+      return res.status(400).json({
+        error: "Invalid emotion selected.",
+      });
     }
 
     const client = await Client.connect(SPACE_ID, {
@@ -52,21 +49,18 @@ export default {
       { emotion }
     );
 
-    return Response.json({
+    return res.status(200).json({
       data: result.data,
     });
+
   } catch (error) {
     console.error("Authenticated music generation error:", error);
 
-    return Response.json(
-      {
-        error:
-          error instanceof Error
-            ? error.message
-            : "Music generation failed.",
-      },
-      { status: 500 }
-    );
+    return res.status(500).json({
+      error:
+        error instanceof Error
+          ? error.message
+          : "Music generation failed.",
+    });
   }
-},
-};
+}
