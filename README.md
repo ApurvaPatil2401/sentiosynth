@@ -50,7 +50,7 @@ flowchart TD
     N --> O["MusicGen Small"]
     O --> P["Generated<br/>Instrumental Audio"]
     P --> B
-
+```
 ## Technology Stack
 
 | Component | Technology |
