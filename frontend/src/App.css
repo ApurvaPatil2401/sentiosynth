@@ -1249,3 +1249,88 @@ label {
     opacity: 0.3;
   }
 }
+
+.camera-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.camera-button,
+.capture-button,
+.camera-close-button,
+.retake-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.camera-button {
+  align-self: flex-start;
+  border: 1px solid rgba(236, 72, 153, 0.35);
+  background: rgba(236, 72, 153, 0.10);
+  color: inherit;
+}
+
+.camera-button:hover {
+  background: rgba(236, 72, 153, 0.18);
+}
+
+.camera-preview {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #111;
+  aspect-ratio: 4 / 3;
+}
+
+.camera-preview video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.camera-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.capture-button {
+  border: none;
+  background: #db2777;
+  color: white;
+}
+
+.capture-button:hover {
+  background: #be185d;
+}
+
+.camera-close-button {
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: transparent;
+  color: inherit;
+}
+
+.retake-button {
+  align-self: flex-start;
+  border: 1px solid rgba(236, 72, 153, 0.35);
+  background: transparent;
+  color: inherit;
+}
+
+.camera-button:disabled,
+.capture-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

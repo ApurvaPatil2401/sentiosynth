@@ -16,6 +16,8 @@ import {
   MessageSquare,
   Mic,
   Square,
+  RefreshCw,
+  CameraOff,
 } from "lucide-react";
 import "./App.css";
 
@@ -29,13 +31,30 @@ function App() {
   const [generatedAudio, setGeneratedAudio] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
 
-  // Voice recording state
+  // Voice recording
   const [isRecording, setIsRecording] = useState(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const streamRef = useRef<MediaStream | null>(null);
 
-  // Stop microphone when the component is removed.
+  // Webcam capture
+  const [isCameraOpen, setIsCameraOpen] = useState(false);
+  const [isCapturing, setIsCapturing] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const cameraStreamRef = useRef<MediaStream | null>(null);
+
+  // Attach webcam stream to video element.
+  useEffect(() => {
+    if (isCameraOpen && videoRef.current && cameraStreamRef.current) {
+      videoRef.current.srcObject = cameraStreamRef.current;
+      videoRef.current.play().catch((error) => {
+        console.error("Camera preview error:", error);
+        setMessage("Could not start camera preview.");
+      });
+    }
+  }, [isCameraOpen]);
+
+  // Clean up microphone and camera when component unmounts.
   useEffect(() => {
     return () => {
       if (mediaRecorderRef.current?.state === "recording") {
@@ -43,9 +62,12 @@ function App() {
       }
 
       streamRef.current?.getTracks().forEach((track) => track.stop());
+
+      cameraStreamRef.current?.getTracks().forEach((track) => track.stop());
     };
   }, []);
 
+  // Start voice recording
   const startRecording = async () => {
     try {
       if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
@@ -60,7 +82,6 @@ function App() {
       streamRef.current = stream;
       audioChunksRef.current = [];
 
-      // Select a supported audio format.
       const mimeTypes = [
         "audio/webm;codecs=opus",
         "audio/webm",
@@ -119,7 +140,7 @@ function App() {
 
       recorder.start();
       setIsRecording(true);
-      setMessage("Recording started...");
+      setMessage("Recording started!");
     } catch (error) {
       console.error("Microphone error:", error);
 
@@ -135,13 +156,109 @@ function App() {
     }
   };
 
+  // Stop voice recording
   const stopRecording = () => {
     if (mediaRecorderRef.current?.state === "recording") {
       mediaRecorderRef.current.stop();
     }
   };
 
+  // Open webcam
+  const startCamera = async () => {
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        setMessage("Camera access is not supported by this browser.");
+        return;
+      }
+
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: "user",
+        },
+        audio: false,
+      });
+
+      cameraStreamRef.current = stream;
+      setIsCameraOpen(true);
+      setMessage("Camera opened successfully!");
+    } catch (error) {
+      console.error("Camera error:", error);
+
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Could not access camera. Please allow camera permission."
+      );
+
+      cameraStreamRef.current?.getTracks().forEach((track) => track.stop());
+      cameraStreamRef.current = null;
+    }
+  };
+
+  // Stop webcam
+  const stopCamera = () => {
+    cameraStreamRef.current?.getTracks().forEach((track) => track.stop());
+    cameraStreamRef.current = null;
+    setIsCameraOpen(false);
+  };
+
+  // Capture photo from webcam
+  const capturePhoto = () => {
+    const video = videoRef.current;
+
+    if (!video || !video.videoWidth || !video.videoHeight) {
+      setMessage("Camera is not ready. Please try again.");
+      return;
+    }
+
+    setIsCapturing(true);
+
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    const context = canvas.getContext("2d");
+
+    if (!context) {
+      setMessage("Could not capture the photo.");
+      setIsCapturing(false);
+      return;
+    }
+
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) {
+          setMessage("Could not create the captured image.");
+          setIsCapturing(false);
+          return;
+        }
+
+        const capturedFile = new File(
+          [blob],
+          "sentiosynth-face-capture.jpg",
+          { type: "image/jpeg" }
+        );
+
+        setFaceFile(capturedFile);
+        setMessage("Photo captured successfully!");
+        setIsCapturing(false);
+
+        stopCamera();
+      },
+      "image/jpeg",
+      0.92
+    );
+  };
+
+  // Analyze emotion
   const handleAnalyze = async () => {
+    if (isRecording || isCameraOpen) {
+      setMessage("Please stop recording and close the camera first.");
+      return;
+    }
+
     try {
       setIsAnalyzing(true);
       setMessage("");
@@ -155,6 +272,7 @@ function App() {
       setMessage("Emotion analysis completed successfully!");
     } catch (error) {
       console.error("Analysis error:", error);
+
       setMessage(
         error instanceof Error ? error.message : "Emotion analysis failed."
       );
@@ -163,6 +281,7 @@ function App() {
     }
   };
 
+  // Generate instrumental music
   const handleGenerateMusic = async () => {
     if (!analysisResult?.selected_emotion) {
       setMessage("Please analyze your emotion first.");
@@ -182,6 +301,7 @@ function App() {
       setMessage(response.status);
     } catch (error) {
       console.error("Music generation error:", error);
+
       setMessage(
         error instanceof Error
           ? error.message
@@ -251,6 +371,7 @@ function App() {
         </div>
 
         <div className="input-grid">
+
           {/* TEXT INPUT */}
           <article className="input-card text-card">
             <div className="card-top">
@@ -303,12 +424,15 @@ function App() {
 
             <label className="upload-area" htmlFor="voice-upload">
               <FileAudio size={23} className="upload-icon" />
+
               <strong>
                 {voiceFile ? voiceFile.name : "Upload audio"}
               </strong>
+
               <span>
                 {voiceFile ? "Audio selected" : "WAV, MP3, M4A, WEBM"}
               </span>
+
               <span className="browse-link">
                 {voiceFile ? "Change file" : "Browse files"}
               </span>
@@ -330,6 +454,7 @@ function App() {
                 type="button"
                 className={`record-button ${isRecording ? "recording-active" : ""}`}
                 onClick={isRecording ? stopRecording : startRecording}
+                disabled={isCameraOpen}
               >
                 {isRecording ? <Square size={15} /> : <Mic size={16} />}
                 {isRecording ? "Stop Recording" : "Record Voice"}
@@ -369,12 +494,15 @@ function App() {
 
             <label className="upload-area" htmlFor="face-upload">
               <FileImage size={23} className="upload-icon" />
+
               <strong>
                 {faceFile ? faceFile.name : "Upload image"}
               </strong>
+
               <span>
                 {faceFile ? "Image selected" : "JPG, PNG, WEBP"}
               </span>
+
               <span className="browse-link">
                 {faceFile ? "Change file" : "Browse images"}
               </span>
@@ -391,6 +519,68 @@ function App() {
               }}
             />
 
+            {/* WEBCAM CONTROLS */}
+            <div className="camera-controls">
+              {!isCameraOpen ? (
+                <button
+                  type="button"
+                  className="camera-button"
+                  onClick={startCamera}
+                  disabled={isRecording}
+                >
+                  <Camera size={16} />
+                  Open Camera
+                </button>
+              ) : (
+                <>
+                  <div className="camera-preview">
+                    <video
+                      ref={videoRef}
+                      autoPlay
+                      playsInline
+                      muted
+                    />
+                  </div>
+
+                  <div className="camera-actions">
+                    <button
+                      type="button"
+                      className="capture-button"
+                      onClick={capturePhoto}
+                      disabled={isCapturing}
+                    >
+                      <Camera size={16} />
+                      {isCapturing ? "Capturing..." : "Capture Photo"}
+                    </button>
+
+                    <button
+                      type="button"
+                      className="camera-close-button"
+                      onClick={stopCamera}
+                    >
+                      <CameraOff size={15} />
+                      Close
+                    </button>
+                  </div>
+                </>
+              )}
+
+              {faceFile && !isCameraOpen && (
+                <button
+                  type="button"
+                  className="retake-button"
+                  onClick={() => {
+                    setFaceFile(null);
+                    setMessage("");
+                    startCamera();
+                  }}
+                >
+                  <RefreshCw size={14} />
+                  Retake Photo
+                </button>
+              )}
+            </div>
+
             <div className="card-footer">
               <span>Facial analysis</span>
               <span className="input-indicator">
@@ -400,11 +590,13 @@ function App() {
           </article>
         </div>
 
+        {/* ANALYZE BUTTON */}
         <div className="analyze-section">
           <div className="analyze-info">
             <div className="analyze-icon">
               <Brain size={19} />
             </div>
+
             <div>
               <strong>Ready to discover your emotion?</strong>
               <span>Analyze your inputs with multimodal AI.</span>
@@ -414,7 +606,7 @@ function App() {
           <button
             className="analyze-button"
             onClick={handleAnalyze}
-            disabled={isAnalyzing || isRecording}
+            disabled={isAnalyzing || isRecording || isCameraOpen}
           >
             {isAnalyzing ? "Analyzing..." : "Analyze Emotion"}
             <ArrowRight size={17} />
@@ -510,6 +702,7 @@ function App() {
               disabled={isGenerating}
             >
               <Music2 size={17} />
+
               {isGenerating
                 ? "Generating Music..."
                 : generatedAudio
@@ -523,6 +716,7 @@ function App() {
                   <div className="card-icon purple">
                     <AudioLines size={19} />
                   </div>
+
                   <div>
                     <h3>Your Generated Music</h3>
                     <span>
