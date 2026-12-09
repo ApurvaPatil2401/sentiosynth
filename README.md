@@ -25,7 +25,7 @@ It integrates pretrained emotion recognition models, multimodal fusion, and Meta
 - **Audio Playback** – Plays generated tracks directly in the browser.
 
 ## Architecture
-
+```mermaid
 flowchart TD
     A["User Input"] --> B["React + Vite<br/>Frontend"]
 
@@ -50,7 +50,7 @@ flowchart TD
     N --> O["MusicGen Small"]
     O --> P["Generated<br/>Instrumental Audio"]
     P --> B
-    
+
 ## Technology Stack
 
 | Component | Technology |
